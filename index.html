@@ -24,7 +24,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 .icon-btn{display:inline-grid;place-items:center;min-width:32px;height:32px;color:#555}
 .icon-btn:hover,button:hover:not(:disabled){color:#000}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.mast{min-height:74px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px;padding:6px 26px 7px;background:#fff;border-top:3px solid #181818;border-bottom:4px double #333;z-index:4;flex:none}
+.mast{position:relative;z-index:4;flex:none;display:grid;grid-template-rows:1fr;min-height:3px;background:#fff}
+.mast.compact{grid-template-rows:0fr}
+.mast-clip{min-height:0;overflow:hidden}
+.mast-content{min-height:74px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px;padding:6px 26px 7px;border-top:3px solid #181818;border-bottom:4px double #333}
+@media(prefers-reduced-motion:no-preference){.mast{transition:grid-template-rows 160ms ease-out}}
+#readingProgress{position:absolute;inset:auto 0 0;display:block;width:100%;height:3px;border:0;appearance:none;background:var(--line);color:var(--ink)}
+#readingProgress::-webkit-progress-bar{background:var(--line)}
+#readingProgress::-webkit-progress-value{background:var(--ink)}
+#readingProgress::-moz-progress-bar{background:var(--ink)}
 .mast-meta{display:flex;flex-direction:column;gap:3px;color:#434343;font-size:11px;letter-spacing:.07em;line-height:1.35}
 .series{font-family:var(--serif);font-size:14px;font-weight:700;color:#242424;letter-spacing:.06em}
 .brand{display:block;text-decoration:none;text-align:center}
@@ -140,10 +148,10 @@ html:not(.enhanced) #book .part+.part{margin-top:3em}
  .prose-band.columns h2,.prose-band.columns h3{break-after:avoid}
  .wide-band>p{max-width:43em;margin-inline:auto}
 }
-@media(max-width:1050px){:root{--nav-width:233px}.mast{padding-inline:18px}.reading-bar{padding-inline:17px}#book{padding-inline:clamp(24px,3.3vw,42px)}}
+@media(max-width:1050px){:root{--nav-width:233px}.mast-content{padding-inline:18px}.reading-bar{padding-inline:17px}#book{padding-inline:clamp(24px,3.3vw,42px)}}
 @media(max-width:780px){
  :root{--body-size:17px}
- .mast{min-height:56px;gap:7px;padding:4px 12px;grid-template-columns:1fr auto}.mast-meta{display:none}.book-name{font-size:31px;letter-spacing:.04em}.brand{justify-self:start}
+ .mast-content{min-height:56px;gap:7px;padding:4px 12px;grid-template-columns:1fr auto}.mast-meta{display:none}.book-name{font-size:31px;letter-spacing:.04em}.brand{justify-self:start}
  .tools{gap:9px}.search-trigger{padding:7px}.search-trigger span,.search-trigger kbd{display:none}.search-trigger .ico{width:18px;height:18px}.font-settings{padding-left:6px}
  .reading-bar{min-height:35px;gap:8px;padding:1px 12px}#crumb{font-size:11px}#crumb .first,#crumb .sep{display:none}#jumpForm{gap:4px;font-size:10px}#jump{width:40px}
  #sidebar{display:none}
@@ -232,13 +240,18 @@ p .page-anchor,p .toc-anchor{display:inline;width:0;height:0}
 <symbol id="ui-minus" viewBox="0 0 24 24"><path d="M5.5 12h13"/></symbol>
 <symbol id="ui-plus" viewBox="0 0 24 24"><path d="M5.5 12h13M12 5.5v13"/></symbol>
 </svg>
-<header class="mast">
- <div class="mast-meta"><span class="series">图灵数学经典 · 13</span><span class="edition">第 2 版 · 修订版</span></div>
- <a class="brand" href="#page-1" title="查看封面"><span class="book-name">概率导论</span></a>
- <div class="tools">
-   <button type="button" id="searchButton" aria-label="搜索全书" class="search-trigger"><svg class="ico"><use href="#ui-search"/></svg><span>搜索全书</span><kbd id="shortcut">⌘ K</kbd></button>
-   <div class="font-settings" aria-label="字号"><button id="smaller" title="减小字号" aria-label="减小字号">A<span>−</span></button><button id="larger" title="增大字号" aria-label="增大字号">A<span>+</span></button></div>
+<header class="mast" id="mast">
+ <div class="mast-clip">
+  <div class="mast-content" id="mastContent">
+   <div class="mast-meta"><span class="series">图灵数学经典 · 13</span><span class="edition">第 2 版 · 修订版</span></div>
+   <a class="brand" href="#page-1" title="查看封面"><span class="book-name">概率导论</span></a>
+   <div class="tools">
+    <button type="button" id="searchButton" aria-label="搜索全书" class="search-trigger"><svg class="ico"><use href="#ui-search"/></svg><span>搜索全书</span><kbd id="shortcut">⌘ K</kbd></button>
+    <div class="font-settings" aria-label="字号"><button id="smaller" title="减小字号" aria-label="减小字号">A<span>−</span></button><button id="larger" title="增大字号" aria-label="增大字号">A<span>+</span></button></div>
+   </div>
+  </div>
  </div>
+ <progress id="readingProgress" aria-label="当前篇目阅读进度" max="1" value="0" hidden></progress>
 </header>
 <div class="workspace" id="workspace">
  <aside id="sidebar" aria-label="书籍目录">
@@ -250,6 +263,7 @@ p .page-anchor,p .toc-anchor{display:inline;width:0;height:0}
   <div class="reading-bar">
     <button id="openDrawer" class="panel-toggle" aria-controls="sidebar" aria-label="展开目录" title="展开目录"><svg class="ico"><use href="#ui-panel"/></svg><span>目录</span></button>
     <div id="crumb" aria-label="当前位置"></div>
+    <button id="revealMast" type="button" class="panel-toggle" aria-controls="mastContent" hidden>阅读工具</button>
     <form id="jumpForm"><label for="jump">原书页码</label><input id="jump" value="1" type="text" autocomplete="off" spellcheck="false" title="输入原书页码，按回车跳转"></form>
   </div>
   <div id="scroll" tabindex="-1" aria-label="书籍正文">
@@ -295,6 +309,8 @@ p .page-anchor,p .toc-anchor{display:inline;width:0;height:0}
 const $=id=>document.getElementById(id);
 const data=window.bookData=JSON.parse($('bookDataJson').textContent);
 const workspace=$('workspace'),scroller=$('scroll'),menu=$('outline'),jump=$('jump');
+const mast=$('mast'),mastContent=$('mastContent'),readingProgress=$('readingProgress'),revealMast=$('revealMast');
+let mastOpenedAt=0;
 const parts=Array.from(document.querySelectorAll('article.part'));
 const sourceText=new Map(parts.map(part=>[part,part.querySelector('.part-source').textContent]));
 const media=matchMedia('(max-width:780px)');
@@ -375,14 +391,37 @@ function updateNav(i){
  if(root&&root!==heading){const prefix=document.createElement('span');prefix.className='first';prefix.textContent=root;const sep=document.createElement('span');sep.className='sep';sep.textContent='/';crumb.append(prefix,sep)}
  const last=document.createElement('span');last.textContent=heading;crumb.append(last);selectedToc=i;
 }
+function setMastCompact(compact){
+ if(compact&&mastContent.contains(document.activeElement))scroller.focus({preventScroll:true});
+ mast.classList.toggle('compact',compact);
+ mastContent.inert=compact;
+ readingProgress.hidden=!compact;
+ revealMast.hidden=!compact;
+}
+revealMast.onclick=()=>{
+ mastOpenedAt=scroller.scrollTop;
+ setMastCompact(false);
+ $('searchButton').focus({preventScroll:true});
+};
+function updateMast(){
+ const top=Math.max(0,scroller.scrollTop);
+ if(top<=1)mastOpenedAt=0;
+ // Allow enough scroll travel to absorb the viewport height gained by folding.
+ const compact=top>1&&(mastContent.inert||Math.abs(top-mastOpenedAt)>=mastContent.offsetHeight+8);
+ if(compact!==mastContent.inert)setMastCompact(compact);
+ const range=Math.max(1,scroller.scrollHeight-scroller.clientHeight);
+ readingProgress.value=clamp(top/range,0,1);
+}
 function update(){
  scrollFrame=0;if(!active)return;
+ updateMast();
  const pos=scroller.scrollTop+Math.min(110,scroller.clientHeight*.16);
  physical=pinned?.n||latest(pagePositions,pos)||Number(active.dataset.start);
  const i=(pinned?.i>=0?pinned.i:latest(tocPositions,pos))??entries.findIndex(e=>e.page===Number(active.dataset.start));
  if(document.activeElement!==jump)jump.value=data.labels[physical-1];if(selectedToc!==i)updateNav(i);
 }
 function updateSoon(){if(!scrollFrame)scrollFrame=requestAnimationFrame(update)}
+new ResizeObserver(updateSoon).observe(scroller);
 function save(){
  clearTimeout(saveTimer);if(!active)return;
  try{localStorage.setItem(key,JSON.stringify({part:Number(active.dataset.start),n:physical,top:scroller.scrollTop,ratio:scroller.scrollTop/Math.max(1,scroller.scrollHeight-scroller.clientHeight),width:scroller.clientWidth,hash:getHash(),size:base,sidebar:!workspace.classList.contains('sidebar-closed')}))}catch{}
@@ -403,6 +442,7 @@ function navigate(id,options={}){
  const i=indexOfId(id),page=i>=0?entries[i].page:Number(id.slice(5));
  const next=byPage(page);
  if(!next)return;
+ mastOpenedAt=0;
  pinned={n:page,i};
  const changed=changePart(next),node=$(id);
  if(!node)return;
@@ -449,6 +489,7 @@ window.addEventListener('pagehide',save);document.addEventListener('visibilitych
 function changeSize(delta){
  const height=scroller.scrollHeight-scroller.clientHeight;const ratio=scroller.scrollTop/Math.max(1,height);
  base+=delta;applySize();pinned=null;scroller.scrollTop=ratio*Math.max(0,scroller.scrollHeight-scroller.clientHeight);
+ if(!mastContent.inert)mastOpenedAt=scroller.scrollTop;
  measure();update();saveSoon();
 }
 $('larger').onclick=()=>changeSize(1);$('smaller').onclick=()=>changeSize(-1);
