@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="16.078125" height="17.261719" viewBox="0 0 16.078125 17.261719">
+<defs>
+<clipPath id="clip_1">
+<path transform="matrix(1,0,0,-1,-17.25,237.76172)" d="M17.25 220.5H33.328126V237.76172H17.25Z" clip-rule="evenodd"/>
+</clipPath>
+<clipPath id="clip_2">
+<path transform="matrix(.24,0,0,.24,-17.25,-32.23828)" d="M0 0H5625V1125H0Z" clip-rule="evenodd"/>
+</clipPath>
+</defs>
+<g clip-path="url(#clip_1)">
+<g clip-path="url(#clip_2)">
+<path transform="matrix(.024,0,0,.024,.75,16.511719)" d="M715-657H496L490-627C538-627 549-619 549-604 549-591 539-574 528-561L341-329H336L309-412 251-558C245-573 241-587 241-600 241-614 259-627 315-627L321-657H63L57-627C107-627 131-616 182-491L268-276 238-131C220-42 205-30 116-30L111 0H405L410-30C327-30 309-43 328-131L359-281 557-528C623-609 649-622 709-627L715-657Z" fill="#181818"/>
+</g>
+</g>
+</svg>
