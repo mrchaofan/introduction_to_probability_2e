@@ -5,7 +5,214 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>概率导论（第 2 版·修订版）</title>
-<link rel="stylesheet" href="assets/reader/reader.css">
+<style>
+:root{
+ color-scheme:light;--ink:#181818;--grey:#555;--muted:#696969;--rule:#252525;--line:#c8c8c8;--paper:#fff;--side:#fafafa;--shade:#eee;--nav-width:259px;--body-size:18px;--leading:1.88;
+ --sans:"Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;
+ color:var(--ink);background:var(--paper);font:14px/1.5 var(--sans);text-size-adjust:100%;-webkit-text-size-adjust:100%;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+a{color:inherit;text-underline-offset:.18em}
+button,input{color:inherit;font:inherit}
+button{border:0;background:transparent;cursor:pointer}
+button:disabled{cursor:default;color:#aaa}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #262626;outline-offset:2px}
+[hidden]{display:none!important}
+.symbols{height:0;width:0;position:absolute;overflow:hidden}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;display:block;flex:none}
+.icon-btn{display:inline-grid;place-items:center;min-width:32px;height:32px;color:#555}
+.icon-btn:hover,button:hover:not(:disabled){color:#000}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.mast{position:relative;z-index:4;flex:none;display:grid;grid-template-rows:1fr;min-height:3px;background:#fff}
+.mast.compact{grid-template-rows:0fr}
+.mast-clip{min-height:0;overflow:hidden}
+.mast-content{min-height:74px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px;padding:6px 26px 7px;border-top:3px solid #181818;border-bottom:4px double #333}
+@media(prefers-reduced-motion:no-preference){.mast{transition:grid-template-rows 160ms ease-out}}
+#readingProgress{position:absolute;inset:auto 0 0;display:block;width:100%;height:3px;border:0;appearance:none;background:var(--line);color:var(--ink)}
+#readingProgress::-webkit-progress-bar{background:var(--line)}
+#readingProgress::-webkit-progress-value{background:var(--ink)}
+#readingProgress::-moz-progress-bar{background:var(--ink)}
+.mast-meta{display:flex;flex-direction:column;gap:3px;color:#434343;font-size:11px;letter-spacing:.07em;line-height:1.35}
+.series{font-family:var(--serif);font-size:14px;font-weight:700;color:#242424;letter-spacing:.06em}
+.brand{display:block;text-decoration:none;text-align:center}
+.book-name{font:900 44px/1.18 var(--serif);letter-spacing:.07em;margin-left:.07em;color:#101010}
+.tools{display:flex;align-items:center;justify-content:flex-end;gap:16px}
+.search-trigger{display:flex;align-items:center;gap:6px;font-size:13px;color:#444;padding:5px 0}
+.search-trigger .ico{width:16px;height:16px}
+kbd{font:10px/1.3 var(--sans);border:1px solid #c9c9c9;padding:1px 4px;color:#555}
+.font-settings{display:flex;align-items:center;border-left:1px solid var(--line);padding-left:12px}
+.font-settings button{padding:3px 5px;font:600 16px/1.5 Georgia,serif}
+.font-settings span{font:13px/1 var(--sans);vertical-align:top}
+.workspace{display:flex;align-items:stretch;min-height:0;flex:1;position:relative}
+#sidebar{width:var(--nav-width);flex:none;background:var(--side);border-right:1px solid #aaa;display:flex;flex-direction:column;min-height:0}
+.toc-head{display:flex;align-items:center;justify-content:space-between;margin:0 18px;padding:15px 1px 9px;border-bottom:1px solid var(--rule);flex:none}
+.toc-head h2{margin:0;font:800 20px/1.2 var(--serif);letter-spacing:.05em}
+#outline{padding:7px 13px 28px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c2c2c2 transparent}
+.toc-row{position:relative;display:flex;align-items:center;min-height:35px;border-left:2px solid transparent}
+.toc-row>a,.toc-row>.front-toggle{flex:1;text-align:left;display:flex;align-items:baseline;gap:7px;min-width:0;text-decoration:none;font:13px/1.5 var(--sans);padding:7px 4px 7px 9px}
+.toc-label{font:500 11px/1.5 var(--sans);color:#626262;white-space:nowrap;letter-spacing:.01em}
+.toc-title{overflow-wrap:anywhere}
+.toc-row:hover{background:#efefef}
+.toc-row.here{border-left-color:#161616;background:#e8e8e8}
+.toc-row.here>a,.toc-row.within>a,.toc-row.here>.front-toggle{font-weight:650;color:#111}
+.toc-sub{padding-left:4px;margin:1px 0 5px 13px;border-left:1px solid #d3d3d3}
+.toc-sub .toc-row{min-height:28px}.toc-sub .toc-row>a{padding:4px 2px 4px 5px;font-size:12px}
+.toc-toggle{width:25px;height:28px;flex:none;display:grid;place-items:center;color:#777;margin-right:1px}
+.toc-toggle .ico{width:12px;height:12px}.toc-toggle[aria-expanded="true"] .ico{transform:rotate(90deg)}
+.toc-rule{border:0;border-top:1px solid #c6c6c6;margin:9px 5px}
+#scrim{display:none}
+main{min-width:0;flex:1;display:flex;flex-direction:column;min-height:0;background:#fff}
+.reading-bar{display:flex;align-items:center;gap:12px;flex:none;min-height:37px;padding:0 25px;border-bottom:1px solid var(--line);background:#fff;color:#555;font-size:11px}
+#crumb{min-width:0;flex:1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#crumb .sep{margin:0 8px;color:#aaa}
+.panel-toggle{display:flex;gap:5px;align-items:center;padding:4px 1px;color:#444;font-size:12px}.panel-toggle .ico{width:16px;height:16px}
+#scroll{min-height:0;min-width:0;flex:1;outline:0;scroll-behavior:auto}
+#book{max-width:1320px;margin-inline:auto;padding:46px clamp(24px,5vw,76px) 70px}
+.part{font:var(--body-size)/var(--leading) var(--serif);max-width:43em;margin-inline:auto;color:var(--ink);overflow-wrap:break-word}
+.part h1,.part h2,.part h3,.part h4{font-family:var(--serif);color:#151515;line-height:1.36;break-after:avoid;font-weight:800;text-wrap:pretty}
+.part h1{font-size:clamp(31px,3.6vw,56px);line-height:1.2;letter-spacing:.018em;margin:0 0 .75em}
+.part h2{font-size:1.44em;margin:1.22em 0 .42em}
+.part h3{font-size:1.18em;margin:1em 0 .37em}
+.part h4{font-size:1.06em;margin:.87em 0 .25em}
+.opener{border-bottom:2px solid #202020;padding-bottom:18px;margin:0 0 23px}
+.opener h1{margin:.16em 0 0}
+.kicker{font:650 13px/1.5 var(--sans);letter-spacing:.11em;display:flex;align-items:center;gap:12px}
+.kicker:after{content:"";height:1px;width:38px;background:#555}
+.part p{margin:.42em 0 .68em;text-indent:2em;line-break:auto;orphans:2;widows:2}
+.part p:first-child{margin-top:0}
+.part ol,.part ul{padding-left:1.7em}
+.part li{margin:.3em 0}
+.part blockquote{border-left:2px solid #777;margin:.75em .3em .9em .5em;padding:.15em 0 .15em 1em;color:#303030}
+.part blockquote p{text-indent:0}
+.part figure{margin:1.1em auto;break-inside:avoid;text-align:center;min-width:0}
+.part img{max-width:100%;height:auto;vertical-align:middle;object-fit:contain}
+.part figure img:not(.math-inline){cursor:zoom-in;display:block;margin:auto}
+.part figcaption,.part .caption{max-width:62em;margin:.5em auto 0;font-size:.85em;line-height:1.6;color:#444;text-align:start;text-indent:0}
+.part table{border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.45;font-size:.88em;margin:.5em auto}
+.part th,.part td{padding:.3em .55em;border-bottom:1px solid #d6d6d6;vertical-align:middle;text-align:center}
+.part thead{border-top:2px solid #262626;border-bottom:1px solid #444}
+.part caption{caption-side:top;text-align:start;font-weight:700;margin:0 0 .6em}
+.table-scroll,.table-wrap,.scroll-table{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.part .table-scroll>table,.part .table-wrap>table{margin-inline:auto}
+.flow-band{display:flow-root;min-width:0}
+#book .flow-band> :first-child{margin-top:0}
+#book .flow-band> :last-child{margin-bottom:0}
+.flow-band+.flow-band{margin-top:.84em}
+.wide-band{clear:both}
+.passage-anchor,.toc-anchor{display:inline;line-height:0;font-size:0;scroll-margin-top:16px}
+.part [id]{scroll-margin-top:16px}
+.part-turn{margin-top:2.6em;display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:3px double #343434;padding:13px 0;font:600 14px/1.5 var(--sans)}
+.part-turn a{text-decoration:none;display:block}
+.part-turn .next{text-align:right;grid-column:2}
+.part-turn small{display:block;font:11px/1.5 var(--sans);color:#626262}
+.part-turn a:hover{text-decoration:underline}
+.cover-art{max-width:26em;margin-inline:auto}
+::selection{background:#d2d2d2;color:#000}
+::highlight(book-search){background:#c9c9c9;color:#000;text-decoration:underline}
+#searchDialog,#figureDialog{border:1px solid #282828;padding:0;background:#fff;color:#222;box-shadow:0 12px 55px #0003}
+#searchDialog{width:min(580px,calc(100vw - 24px));max-height:min(76dvh,730px);margin:min(12vh,94px) auto auto;overflow:hidden}
+#searchDialog[open],#figureDialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#18181873}
+.dialog-head,.figure-tools{display:flex;gap:12px;align-items:center;flex:none;border-bottom:2px solid #222;padding:10px 15px}
+#searchInput{border:0;outline:0;min-width:0;font-size:16px;flex:1;padding:4px}
+#searchStatus{padding:11px 17px;margin:0;font-size:12px;color:#555}
+#searchResults{overflow:auto;overscroll-behavior:contain}
+.search-result{display:grid;gap:4px;width:100%;text-align:left;padding:12px 17px;border-top:1px solid #d6d6d6}
+.search-result:hover,.search-result:focus-visible{background:#f2f2f2}
+.result-title{font:700 15px/1.4 var(--serif)}
+.result-snippet{font:14px/1.65 var(--serif);color:#444;overflow-wrap:anywhere}
+mark{background:#dfdfdf;color:#111;text-decoration:underline}
+.search-more{display:block;width:100%;border-top:1px solid #ccc;padding:10px}
+#figureDialog{width:max-content;max-width:95vw;max-height:92dvh}
+.figure-tools{font-size:12px;gap:12px;border-bottom-width:1px}
+#figureTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fitFigure{border:1px solid #bbb;padding:3px 8px}
+.figure-viewport{overflow:auto;min-height:0;max-width:95vw}
+.figure-viewport img{display:block;max-width:92vw;max-height:76dvh;margin:auto;object-fit:contain}
+.figure-viewport.zoomed img{max-width:none;max-height:none;width:var(--large-w);height:auto}
+html.enhanced body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.enhanced #scroll{overflow:auto;overscroll-behavior:contain;scrollbar-color:#b5b5b5 #fafafa}
+.enhanced .sidebar-closed #sidebar{display:none}
+.enhanced #workspace:not(.sidebar-closed) #openDrawer{display:none}
+html:not(.enhanced) .tools,html:not(.enhanced) .reading-bar,html:not(.enhanced) .toc-toggle,html:not(.enhanced) #closeDrawer{display:none}
+html:not(.enhanced) #book .part+.part{margin-top:3em}
+@media(max-width:1050px){:root{--nav-width:233px}.mast-content{padding-inline:18px}.reading-bar{padding-inline:17px}#book{padding-inline:clamp(24px,3.3vw,42px)}}
+@media(max-width:780px){
+ :root{--body-size:17px}
+ .mast-content{min-height:56px;gap:7px;padding:4px 12px;grid-template-columns:1fr auto}.mast-meta{display:none}.book-name{font-size:31px;letter-spacing:.04em}.brand{justify-self:start}
+ .tools{gap:9px}.search-trigger{padding:7px}.search-trigger span,.search-trigger kbd{display:none}.search-trigger .ico{width:18px;height:18px}.font-settings{padding-left:6px}
+ .reading-bar{min-height:35px;gap:8px;padding:1px 12px}#crumb{font-size:11px}#crumb .first,#crumb .sep{display:none} #sidebar{display:none}
+ .enhanced #workspace.drawer-open #sidebar{display:flex;position:absolute;left:0;top:0;bottom:0;z-index:6;width:min(320px,85vw);box-shadow:5px 0 14px #0002}
+ .enhanced #workspace.drawer-open #scrim{display:block;position:absolute;inset:0;background:#1b1b1b70;z-index:5}
+ .enhanced #workspace:not(.sidebar-closed) #openDrawer,.enhanced #workspace.sidebar-closed #openDrawer{display:flex}
+ .toc-row>a,.toc-row>.front-toggle{padding-block:8px;font-size:14px}.toc-head{padding-top:10px}
+ #book{padding:25px clamp(16px,5vw,32px) 46px}.opener{padding-bottom:14px;margin-bottom:17px}.opener h1{font-size:clamp(30px,7.7vw,42px)}.kicker{font-size:12px}
+ .part-turn{font-size:13px;gap:12px}
+}
+@media(max-width:360px){#book{padding-inline:13px}#openDrawer span{display:none}.search-result{padding-inline:11px}}
+@media print{
+ html.enhanced body,.workspace,#main,#scroll{height:auto!important;overflow:visible!important;display:block!important}
+ #sidebar,.mast,.reading-bar,.part-turn,dialog,#scrim{display:none!important}#book{padding:0;max-width:none}.part{font-size:11pt}
+}
+
+.sp-cover,.sp-flap{margin:1em auto;text-align:center}.sp-cover img,.sp-flap img{display:block;height:auto;width:auto;max-width:100%;margin:auto}.sp-cover img{max-height:80svh}.sp-flap img{max-height:72svh}
+.sp-image-details{margin:1.5em 0}.sp-image-details>summary{cursor:pointer;color:#414141;font-size:.86em}
+.sp-author{margin:1.7em 0}.sp-author .sp-english{color:#555;font-style:italic;margin-top:-.35em}
+.sp-rights{position:relative;isolation:isolate;overflow:hidden;background:#222;color:#fff;padding:clamp(1em,4vw,2.4em)}
+.sp-rights .sp-rights-bg{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;max-height:none;opacity:.55;margin:0}.sp-rights>div{padding:.7em 1em;background:#111b;color:white;}.sp-rights h2,.sp-rights p{color:inherit}
+.sp-title,.sp-dedication{text-align:center;padding:1.5em 0}.sp-title p,.sp-dedication p{text-indent:0}.sp-title h2{margin:1em 0}.sp-dedication{font-style:italic}
+.sp-signature{text-align:right;font-size:.9em}.sp-list>li{margin:.4em 0}
+.sp-toc,.sp-index{padding:0;list-style:none!important}.sp-toc li,.sp-index li{list-style:none!important}
+.sp-toc li{margin:.18em 0}.sp-toc a{display:block;text-decoration:none}.sp-toc a:hover,.sp-toc a:focus-visible{text-decoration:underline}
+.sp-toc-level-1{font-weight:650}.sp-toc-level-2{padding-inline-start:.7em}.sp-toc-level-3{padding-inline-start:1.4em}
+.sp-index-sub{padding-inline-start:1.2em}
+.sp-distribution{margin:1.3em 0 1.8em}.sp-distribution h4{font-weight:500;line-height:1.65}
+.sp-equations{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6em 1em;margin:.65em 0}.sp-equations>span{max-width:100%;min-width:0;overflow-x:auto;padding:.18em 0}.sp-equations math{white-space:nowrap}
+.sp-table-wrap{max-width:100%;min-width:0;overflow-x:auto}.sp-normal{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.88em;text-align:right}.sp-normal caption{text-align:left;font-size:1.25em;font-weight:650;padding:.6em 0}.sp-normal th,.sp-normal td{padding:.25em .55em;line-height:1.4}.sp-normal thead{border-block:1px solid #666}.sp-normal tbody tr:nth-child(5n){border-bottom:1px solid #b9b9b9}.sp-normal th:first-child{position:sticky;inset-inline-start:0;z-index:1;background:#f5f5f3}
+
+.sp-author+.sp-author{border-top:1px solid #aaa;padding-top:1em}.sp-image-details>summary{text-decoration:underline;text-underline-offset:.18em}.sp-toc-level-1{border-top:1px solid #777;padding-top:.25em}.sp-index a,.sp-toc a{color:inherit}
+
+.passage-anchor,.toc-anchor{display:block;line-height:0;width:0;height:0;break-after:avoid}
+p .passage-anchor,p .toc-anchor{display:inline;width:0;height:0}
+.equation{margin:.72em 0 .88em;break-inside:avoid;text-align:center;line-height:1.3;max-width:100%}
+.math-display,.math-inline{overflow:visible}
+.math-display{cursor:zoom-in}
+.math-text{font-family:"STIX Two Text","Times New Roman",var(--serif)}
+.math-text sub,.math-text sup{font-size:.72em;line-height:0}
+.math-text sup{vertical-align:.47em}.math-text sub{vertical-align:-.25em}
+.part h5.minor-title{font-size:1.04em;line-height:1.52;letter-spacing:.015em;margin:.92em 0 .27em;break-after:avoid}
+.part .footnote{border-left:1px solid #aaa;padding-left:.7em;font-size:.82em;line-height:1.67;color:#515151;text-indent:0}
+.part .bullet{text-indent:-1em;padding-left:1.3em}
+.part .figure-caption{font-size:.84em;line-height:1.65;text-indent:0;color:#484848}
+.part .illustration figcaption::first-line{color:#181818}
+.part .special-content{max-width:43em;margin-inline:auto}
+.special-content:empty{display:none}
+.part figure.illustration{margin:.75em auto 1.25em}
+.part .illustration figcaption{max-width:41em}
+.part .sp-toc,.part .sp-index{padding-left:0}
+.part .sp-index>li{break-inside:avoid}
+.part .sp-cover,.part .sp-flap{margin-top:0}
+.part figure.table-figure{max-width:100%;overflow-x:auto}
+.figure-viewport>svg.math-display{display:block;margin:auto;min-width:min(64vw,380px);width:var(--fit-w);height:auto;max-width:90vw;max-height:76dvh}
+.figure-viewport.zoomed>svg.math-display{min-width:0;width:var(--large-w);height:auto;max-width:none;max-height:none}
+.part .dialogue{margin:.6em 0 .9em;padding:.3em 0 .3em .96em;border-left:2px solid #333}
+.part .dialogue p{margin:.28em 0;text-indent:0}
+:is(.part .sp-rights,.part .sp-rights>div){border-radius:0}
+@media(min-width:781px){html:not(.enhanced) #sidebar{position:sticky;top:0;height:100vh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0s!important}}
+
+.part figcaption strong+strong{margin-right:.5em}
+
+.part p:has(> .math-inline:first-child),.part p:has(> .math-text:first-child){text-indent:0}
+.part .illustration img:focus-visible,.part .math-display:focus-visible{outline:1px dashed currentColor;outline-offset:3px}
+
+#chapterNotice{padding:.45rem 1rem;background:var(--side);border-bottom:1px solid var(--line)}
+#retryChapter{padding:.2em .6em;text-decoration:underline}
+.chapter-list{max-width:43em;margin-inline:auto}
+html:not(.enhanced) #sidebar:has(#outline:empty){display:none}
+</style>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -88,7 +295,1991 @@
  <div class="figure-viewport" id="figureViewport"></div>
 </dialog>
 
-<script src="assets/reader/contents.js"></script>
-<script src="assets/reader/reader.js"></script>
-<script src="assets/reader/search.js"></script>
+<script>
+window.bookData = {
+  "parts": [
+    {
+      "start": 1,
+      "end": 1,
+      "title": "封面",
+      "src": "chapters/front-cover.html"
+    },
+    {
+      "start": 2,
+      "end": 2,
+      "title": "作译者简介",
+      "src": "chapters/authors.html"
+    },
+    {
+      "start": 3,
+      "end": 3,
+      "title": "数字版权声明",
+      "src": "chapters/digital-rights.html"
+    },
+    {
+      "start": 4,
+      "end": 4,
+      "title": "扉页",
+      "src": "chapters/title.html"
+    },
+    {
+      "start": 5,
+      "end": 5,
+      "title": "版权页",
+      "src": "chapters/publication.html"
+    },
+    {
+      "start": 6,
+      "end": 6,
+      "title": "版权声明",
+      "src": "chapters/copyright.html"
+    },
+    {
+      "start": 7,
+      "end": 7,
+      "title": "献词",
+      "src": "chapters/dedication.html"
+    },
+    {
+      "start": 8,
+      "end": 8,
+      "title": "译者序",
+      "src": "chapters/translators-preface.html"
+    },
+    {
+      "start": 9,
+      "end": 9,
+      "title": "第2版前言",
+      "src": "chapters/second-edition-preface.html"
+    },
+    {
+      "start": 10,
+      "end": 11,
+      "title": "前言",
+      "src": "chapters/preface.html"
+    },
+    {
+      "start": 12,
+      "end": 15,
+      "title": "目录",
+      "src": "chapters/contents.html"
+    },
+    {
+      "start": 16,
+      "end": 76,
+      "title": "第 1 章 样本空间与概率",
+      "src": "chapters/chapter-01.html"
+    },
+    {
+      "start": 77,
+      "end": 135,
+      "title": "第 2 章 离散随机变量",
+      "src": "chapters/chapter-02.html"
+    },
+    {
+      "start": 136,
+      "end": 187,
+      "title": "第 3 章 一般随机变量",
+      "src": "chapters/chapter-03.html"
+    },
+    {
+      "start": 188,
+      "end": 238,
+      "title": "第 4 章 随机变量的高级主题",
+      "src": "chapters/chapter-04.html"
+    },
+    {
+      "start": 239,
+      "end": 263,
+      "title": "第 5 章 极限理论",
+      "src": "chapters/chapter-05.html"
+    },
+    {
+      "start": 264,
+      "end": 298,
+      "title": "第 6 章 伯努利过程和泊松过程",
+      "src": "chapters/chapter-06.html"
+    },
+    {
+      "start": 299,
+      "end": 354,
+      "title": "第 7 章 马尔可夫链",
+      "src": "chapters/chapter-07.html"
+    },
+    {
+      "start": 355,
+      "end": 395,
+      "title": "第 8 章 贝叶斯统计推断",
+      "src": "chapters/chapter-08.html"
+    },
+    {
+      "start": 396,
+      "end": 447,
+      "title": "第 9 章 经典统计推断",
+      "src": "chapters/chapter-09.html"
+    },
+    {
+      "start": 448,
+      "end": 452,
+      "title": "索引",
+      "src": "chapters/index-terms.html"
+    },
+    {
+      "start": 453,
+      "end": 455,
+      "title": "附表",
+      "src": "chapters/appendix.html"
+    },
+    {
+      "start": 456,
+      "end": 456,
+      "title": "后折页",
+      "src": "chapters/back-flap.html"
+    },
+    {
+      "start": 457,
+      "end": 457,
+      "title": "封底",
+      "src": "chapters/back-cover.html"
+    }
+  ],
+  "toc": [
+    {
+      "level": 1,
+      "title": "封面",
+      "page": 1,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "作译者简介",
+      "page": 2,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "数字版权声明",
+      "page": 3,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "扉页",
+      "page": 4,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "版权页",
+      "page": 5,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "版权声明",
+      "page": 6,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "献词",
+      "page": 7,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "译者序",
+      "page": 8,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "第2版前言",
+      "page": 9,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "前言",
+      "page": 10,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "目录",
+      "page": 12,
+      "y": 0
+    },
+    {
+      "level": 1,
+      "title": "第1章　样本空间与概率",
+      "page": 16,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "1.1　集合",
+      "page": 17,
+      "y": 377.06
+    },
+    {
+      "level": 3,
+      "title": "1.1.1　集合运算",
+      "page": 18,
+      "y": 230.52
+    },
+    {
+      "level": 3,
+      "title": "1.1.2　集合的代数",
+      "page": 19,
+      "y": 267.75
+    },
+    {
+      "level": 2,
+      "title": "1.2　概率模型",
+      "page": 19,
+      "y": 540.81
+    },
+    {
+      "level": 3,
+      "title": "1.2.1　样本空间和事件",
+      "page": 20,
+      "y": 343.28
+    },
+    {
+      "level": 3,
+      "title": "1.2.2　选择适当的样本空间",
+      "page": 21,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "1.2.3　序贯模型",
+      "page": 21,
+      "y": 349.95
+    },
+    {
+      "level": 3,
+      "title": "1.2.4　概率律",
+      "page": 21,
+      "y": 428.48
+    },
+    {
+      "level": 3,
+      "title": "1.2.5　离散模型",
+      "page": 23,
+      "y": 397.11
+    },
+    {
+      "level": 3,
+      "title": "1.2.6　连续模型",
+      "page": 25,
+      "y": 428.96
+    },
+    {
+      "level": 3,
+      "title": "1.2.7　概率律的性质",
+      "page": 26,
+      "y": 421.93
+    },
+    {
+      "level": 3,
+      "title": "1.2.8　模型和现实",
+      "page": 28,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "1.3　条件概率",
+      "page": 31,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "1.3.1　条件概率是一个概率律",
+      "page": 32,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "1.3.2　利用条件概率定义概率模型",
+      "page": 35,
+      "y": 114.83
+    },
+    {
+      "level": 2,
+      "title": "1.4　全概率定理和贝叶斯准则",
+      "page": 40,
+      "y": 125.4
+    },
+    {
+      "level": 3,
+      "title": "推理和贝叶斯准则",
+      "page": 42,
+      "y": 548.61
+    },
+    {
+      "level": 2,
+      "title": "1.5　独立性",
+      "page": 45,
+      "y": 240.98
+    },
+    {
+      "level": 3,
+      "title": "1.5.1　条件独立",
+      "page": 47,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "1.5.2　一组事件的独立性",
+      "page": 49,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "1.5.3　可靠性",
+      "page": 50,
+      "y": 390.69
+    },
+    {
+      "level": 3,
+      "title": "1.5.4　独立试验和二项概率",
+      "page": 51,
+      "y": 502.74
+    },
+    {
+      "level": 2,
+      "title": "1.6　计数法",
+      "page": 53,
+      "y": 457.72
+    },
+    {
+      "level": 3,
+      "title": "1.6.1　计数准则",
+      "page": 54,
+      "y": 244.87
+    },
+    {
+      "level": 3,
+      "title": "1.6.2　n选k排列",
+      "page": 55,
+      "y": 531.9
+    },
+    {
+      "level": 3,
+      "title": "1.6.3　组合",
+      "page": 56,
+      "y": 456.88
+    },
+    {
+      "level": 3,
+      "title": "1.6.4　分割",
+      "page": 58,
+      "y": 244.87
+    },
+    {
+      "level": 2,
+      "title": "1.7　小结和讨论",
+      "page": 60,
+      "y": 309.14
+    },
+    {
+      "level": 2,
+      "title": "1.8　习题",
+      "page": 61,
+      "y": 250.56
+    },
+    {
+      "level": 1,
+      "title": "第2章　离散随机变量",
+      "page": 77,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "2.1　基本概念",
+      "page": 77,
+      "y": 140.26
+    },
+    {
+      "level": 2,
+      "title": "2.2　概率质量函数",
+      "page": 79,
+      "y": 324.92
+    },
+    {
+      "level": 3,
+      "title": "2.2.1　伯努利随机变量",
+      "page": 81,
+      "y": 159.79
+    },
+    {
+      "level": 3,
+      "title": "2.2.2　二项随机变量",
+      "page": 81,
+      "y": 429.86
+    },
+    {
+      "level": 3,
+      "title": "2.2.3　几何随机变量",
+      "page": 82,
+      "y": 243.6
+    },
+    {
+      "level": 3,
+      "title": "2.2.4　泊松随机变量",
+      "page": 83,
+      "y": 147.74
+    },
+    {
+      "level": 2,
+      "title": "2.3　随机变量的函数",
+      "page": 84,
+      "y": 291.62
+    },
+    {
+      "level": 2,
+      "title": "2.4　期望、均值和方差",
+      "page": 85,
+      "y": 537.22
+    },
+    {
+      "level": 3,
+      "title": "2.4.1　方差、矩和随机变量的函数的期望值规则",
+      "page": 87,
+      "y": 347.57
+    },
+    {
+      "level": 3,
+      "title": "2.4.2　均值和方差的性质",
+      "page": 90,
+      "y": 222.0
+    },
+    {
+      "level": 3,
+      "title": "2.4.3　常用随机变量的均值和方差",
+      "page": 92,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "2.4.4　利用期望值进行决策",
+      "page": 94,
+      "y": 164.41
+    },
+    {
+      "level": 2,
+      "title": "2.5　多个随机变量的联合概率质量函数",
+      "page": 95,
+      "y": 366.05
+    },
+    {
+      "level": 3,
+      "title": "2.5.1　多个随机变量的函数",
+      "page": 96,
+      "y": 435.63
+    },
+    {
+      "level": 3,
+      "title": "2.5.2　多于两个随机变量的情况",
+      "page": 98,
+      "y": 300.4
+    },
+    {
+      "level": 2,
+      "title": "2.6　条件",
+      "page": 100,
+      "y": 277.86
+    },
+    {
+      "level": 3,
+      "title": "2.6.1　某个事件发生的条件下的随机变量",
+      "page": 100,
+      "y": 383.88
+    },
+    {
+      "level": 3,
+      "title": "2.6.2　给定另一个随机变量的值的条件下的随机变量",
+      "page": 102,
+      "y": 239.9
+    },
+    {
+      "level": 3,
+      "title": "2.6.3　条件期望",
+      "page": 105,
+      "y": 554.05
+    },
+    {
+      "level": 2,
+      "title": "2.7　独立性",
+      "page": 110,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "2.7.1　随机变量和事件的独立性",
+      "page": 110,
+      "y": 137.91
+    },
+    {
+      "level": 3,
+      "title": "2.7.2　随机变量之间的独立性",
+      "page": 110,
+      "y": 548.69
+    },
+    {
+      "level": 3,
+      "title": "2.7.3　多个随机变量的独立性",
+      "page": 114,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "2.7.4　若干个独立随机变量之和的方差",
+      "page": 114,
+      "y": 266.14
+    },
+    {
+      "level": 2,
+      "title": "2.8　小结和讨论",
+      "page": 116,
+      "y": 348.13
+    },
+    {
+      "level": 2,
+      "title": "2.9　习题",
+      "page": 118,
+      "y": 484.29
+    },
+    {
+      "level": 1,
+      "title": "第3章　一般随机变量",
+      "page": 136,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "3.1　连续随机变量和概率密度函数",
+      "page": 136,
+      "y": 291.41
+    },
+    {
+      "level": 3,
+      "title": "3.1.1　期望",
+      "page": 140,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "3.1.2　指数随机变量",
+      "page": 141,
+      "y": 532.63
+    },
+    {
+      "level": 2,
+      "title": "3.2　累积分布函数",
+      "page": 143,
+      "y": 372.16
+    },
+    {
+      "level": 3,
+      "title": "几何和指数随机变量的累积分布函数",
+      "page": 146,
+      "y": 482.55
+    },
+    {
+      "level": 2,
+      "title": "3.3　正态随机变量",
+      "page": 147,
+      "y": 534.16
+    },
+    {
+      "level": 3,
+      "title": "标准正态随机变量",
+      "page": 149,
+      "y": 214.99
+    },
+    {
+      "level": 2,
+      "title": "3.4　多个随机变量的联合概率密度函数",
+      "page": 153,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "3.4.1　联合累积分布函数",
+      "page": 156,
+      "y": 259.16
+    },
+    {
+      "level": 3,
+      "title": "3.4.2　期望",
+      "page": 156,
+      "y": 555.52
+    },
+    {
+      "level": 3,
+      "title": "3.4.3　多于两个随机变量的情况",
+      "page": 157,
+      "y": 155.21
+    },
+    {
+      "level": 2,
+      "title": "3.5　条件",
+      "page": 158,
+      "y": 347.83
+    },
+    {
+      "level": 3,
+      "title": "3.5.1　以事件为条件的随机变量",
+      "page": 158,
+      "y": 438.9
+    },
+    {
+      "level": 3,
+      "title": "3.5.2　以另一个随机变量为条件的随机变量",
+      "page": 161,
+      "y": 507.16
+    },
+    {
+      "level": 3,
+      "title": "3.5.3　条件期望",
+      "page": 165,
+      "y": 267.68
+    },
+    {
+      "level": 3,
+      "title": "3.5.4　独立性",
+      "page": 167,
+      "y": 468.43
+    },
+    {
+      "level": 2,
+      "title": "3.6　连续贝叶斯准则",
+      "page": 170,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "3.6.1　关于离散随机变量的推断",
+      "page": 171,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "3.6.2　基于离散观测值的推断",
+      "page": 172,
+      "y": 234.98
+    },
+    {
+      "level": 2,
+      "title": "3.7　小结和讨论",
+      "page": 173,
+      "y": 205.9
+    },
+    {
+      "level": 2,
+      "title": "3.8　习题",
+      "page": 174,
+      "y": 250.67
+    },
+    {
+      "level": 1,
+      "title": "第4章　随机变量的高级主题",
+      "page": 188,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "4.1　导出分布",
+      "page": 188,
+      "y": 332.0
+    },
+    {
+      "level": 3,
+      "title": "4.1.1　线性函数",
+      "page": 190,
+      "y": 554.04
+    },
+    {
+      "level": 3,
+      "title": "4.1.2　单调函数",
+      "page": 192,
+      "y": 450.21
+    },
+    {
+      "level": 3,
+      "title": "4.1.3　两个随机变量的函数",
+      "page": 194,
+      "y": 521.78
+    },
+    {
+      "level": 3,
+      "title": "4.1.4　独立随机变量和——卷积",
+      "page": 198,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "4.1.5　卷积的图像计算法",
+      "page": 201,
+      "y": 154.92
+    },
+    {
+      "level": 2,
+      "title": "4.2　协方差和相关",
+      "page": 202,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "随机变量和的方差",
+      "page": 204,
+      "y": 253.87
+    },
+    {
+      "level": 2,
+      "title": "4.3　再论条件期望和条件方差",
+      "page": 206,
+      "y": 176.88
+    },
+    {
+      "level": 3,
+      "title": "4.3.1　条件期望作为估计量",
+      "page": 208,
+      "y": 427.05
+    },
+    {
+      "level": 3,
+      "title": "4.3.2　条件方差",
+      "page": 209,
+      "y": 356.39
+    },
+    {
+      "level": 2,
+      "title": "4.4　矩母函数",
+      "page": 212,
+      "y": 186.01
+    },
+    {
+      "level": 3,
+      "title": "4.4.1　从矩母函数到矩",
+      "page": 214,
+      "y": 290.46
+    },
+    {
+      "level": 3,
+      "title": "4.4.2　矩母函数的可逆性",
+      "page": 216,
+      "y": 171.33
+    },
+    {
+      "level": 3,
+      "title": "4.4.3　独立随机变量和",
+      "page": 218,
+      "y": 167.75
+    },
+    {
+      "level": 3,
+      "title": "4.4.4　联合分布的矩母函数",
+      "page": 221,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "4.5　随机数个独立随机变量和",
+      "page": 221,
+      "y": 258.69
+    },
+    {
+      "level": 2,
+      "title": "4.6　小结和讨论",
+      "page": 224,
+      "y": 513.54
+    },
+    {
+      "level": 2,
+      "title": "4.7　习题",
+      "page": 225,
+      "y": 417.79
+    },
+    {
+      "level": 1,
+      "title": "第5章　极限理论",
+      "page": 239,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "5.1　马尔可夫和切比雪夫不等式",
+      "page": 240,
+      "y": 187.91
+    },
+    {
+      "level": 2,
+      "title": "5.2　弱大数定律",
+      "page": 243,
+      "y": 272.14
+    },
+    {
+      "level": 2,
+      "title": "5.3　依概率收敛",
+      "page": 245,
+      "y": 169.85
+    },
+    {
+      "level": 2,
+      "title": "5.4　中心极限定理",
+      "page": 247,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "5.4.1　基于中心极限定理的近似",
+      "page": 248,
+      "y": 180.54
+    },
+    {
+      "level": 3,
+      "title": "5.4.2　二项分布的棣莫弗-拉普拉斯近似",
+      "page": 250,
+      "y": 303.34
+    },
+    {
+      "level": 2,
+      "title": "5.5　强大数定律",
+      "page": 252,
+      "y": 218.85
+    },
+    {
+      "level": 3,
+      "title": "以概率1收敛",
+      "page": 253,
+      "y": 253.36
+    },
+    {
+      "level": 2,
+      "title": "5.6　小结和讨论",
+      "page": 254,
+      "y": 356.28
+    },
+    {
+      "level": 2,
+      "title": "5.7　习题",
+      "page": 255,
+      "y": 149.69
+    },
+    {
+      "level": 1,
+      "title": "第6章　伯努利过程和泊松过程",
+      "page": 264,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "6.1　伯努利过程",
+      "page": 265,
+      "y": 147.74
+    },
+    {
+      "level": 3,
+      "title": "6.1.1　独立性和无记忆性",
+      "page": 266,
+      "y": 191.49
+    },
+    {
+      "level": 3,
+      "title": "6.1.2　相邻到达间隔时间",
+      "page": 269,
+      "y": 180.47
+    },
+    {
+      "level": 3,
+      "title": "6.1.3　第k次到达的时间",
+      "page": 270,
+      "y": 244.82
+    },
+    {
+      "level": 3,
+      "title": "6.1.4　伯努利过程的分裂与合并",
+      "page": 271,
+      "y": 489.83
+    },
+    {
+      "level": 3,
+      "title": "6.1.5　二项分布的泊松近似",
+      "page": 272,
+      "y": 514.91
+    },
+    {
+      "level": 2,
+      "title": "6.2　泊松过程",
+      "page": 275,
+      "y": 272.63
+    },
+    {
+      "level": 3,
+      "title": "6.2.1　区间内到达的次数",
+      "page": 277,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "6.2.2　独立性和无记忆性",
+      "page": 279,
+      "y": 432.3
+    },
+    {
+      "level": 3,
+      "title": "6.2.3　相邻到达时间",
+      "page": 280,
+      "y": 394.45
+    },
+    {
+      "level": 3,
+      "title": "6.2.4　第k次到达的时间",
+      "page": 281,
+      "y": 264.93
+    },
+    {
+      "level": 3,
+      "title": "6.2.5　泊松过程的分裂与合并",
+      "page": 283,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "6.2.6　伯努利过程和泊松过程、随机变量和",
+      "page": 285,
+      "y": 268.73
+    },
+    {
+      "level": 3,
+      "title": "6.2.7　随机插入的悖论",
+      "page": 286,
+      "y": 296.49
+    },
+    {
+      "level": 2,
+      "title": "6.3　小结和讨论",
+      "page": 288,
+      "y": 196.88
+    },
+    {
+      "level": 2,
+      "title": "6.4　习题",
+      "page": 289,
+      "y": 65.82
+    },
+    {
+      "level": 1,
+      "title": "第7章　马尔可夫链",
+      "page": 299,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "7.1　离散时间马尔可夫链",
+      "page": 299,
+      "y": 307.73
+    },
+    {
+      "level": 3,
+      "title": "7.1.1　路径的概率",
+      "page": 302,
+      "y": 444.87
+    },
+    {
+      "level": 3,
+      "title": "7.1.2　n步转移概率",
+      "page": 303,
+      "y": 292.58
+    },
+    {
+      "level": 2,
+      "title": "7.2　状态的分类",
+      "page": 306,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "周期",
+      "page": 307,
+      "y": 530.01
+    },
+    {
+      "level": 2,
+      "title": "7.3　稳态性质",
+      "page": 309,
+      "y": 421.73
+    },
+    {
+      "level": 3,
+      "title": "7.3.1　长期频率解释",
+      "page": 314,
+      "y": 124.13
+    },
+    {
+      "level": 3,
+      "title": "7.3.2　生灭过程",
+      "page": 315,
+      "y": 375.41
+    },
+    {
+      "level": 2,
+      "title": "7.4　吸收概率和吸收的期望时间",
+      "page": 318,
+      "y": 417.9
+    },
+    {
+      "level": 3,
+      "title": "7.4.1　吸收的期望时间",
+      "page": 322,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "7.4.2　平均首访时间及回访时间",
+      "page": 323,
+      "y": 165.41
+    },
+    {
+      "level": 2,
+      "title": "7.5　连续时间的马尔可夫链",
+      "page": 324,
+      "y": 508.05
+    },
+    {
+      "level": 3,
+      "title": "7.5.1　利用离散时间马尔可夫链的近似",
+      "page": 327,
+      "y": 167.52
+    },
+    {
+      "level": 3,
+      "title": "7.5.2　稳态性质",
+      "page": 329,
+      "y": 149.7
+    },
+    {
+      "level": 3,
+      "title": "7.5.3　生灭过程",
+      "page": 331,
+      "y": 210.37
+    },
+    {
+      "level": 2,
+      "title": "7.6　小结和讨论",
+      "page": 331,
+      "y": 503.26
+    },
+    {
+      "level": 2,
+      "title": "7.7　习题",
+      "page": 333,
+      "y": 114.98
+    },
+    {
+      "level": 1,
+      "title": "第8章　贝叶斯统计推断",
+      "page": 355,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "8.1　贝叶斯推断与后验分布",
+      "page": 359,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "多参数问题",
+      "page": 364,
+      "y": 133.1
+    },
+    {
+      "level": 2,
+      "title": "8.2　点估计、假设检验、最大后验概率准则",
+      "page": 365,
+      "y": 328.65
+    },
+    {
+      "level": 3,
+      "title": "8.2.1　点估计",
+      "page": 367,
+      "y": 355.1
+    },
+    {
+      "level": 3,
+      "title": "8.2.2　假设检验",
+      "page": 370,
+      "y": 114.94
+    },
+    {
+      "level": 2,
+      "title": "8.3　贝叶斯最小均方估计",
+      "page": 373,
+      "y": 440.42
+    },
+    {
+      "level": 3,
+      "title": "8.3.1　估计误差的一些性质",
+      "page": 378,
+      "y": 302.29
+    },
+    {
+      "level": 3,
+      "title": "8.3.2　多次观测和多参数情况",
+      "page": 379,
+      "y": 209.53
+    },
+    {
+      "level": 2,
+      "title": "8.4　贝叶斯线性最小均方估计",
+      "page": 380,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "8.4.1　一次观测的线性最小均方估计",
+      "page": 380,
+      "y": 297.93
+    },
+    {
+      "level": 3,
+      "title": "8.4.2　多次观测和多参数情形",
+      "page": 384,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "8.4.3　线性估计和正态模型",
+      "page": 384,
+      "y": 490.17
+    },
+    {
+      "level": 3,
+      "title": "8.4.4　线性估计的变量选择",
+      "page": 385,
+      "y": 229.56
+    },
+    {
+      "level": 2,
+      "title": "8.5　小结和讨论",
+      "page": 385,
+      "y": 463.8
+    },
+    {
+      "level": 2,
+      "title": "8.6　习题",
+      "page": 386,
+      "y": 180.42
+    },
+    {
+      "level": 1,
+      "title": "第9章　经典统计推断",
+      "page": 396,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "9.1　经典参数估计",
+      "page": 398,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "9.1.1　估计量的性质",
+      "page": 398,
+      "y": 187.29
+    },
+    {
+      "level": 3,
+      "title": "9.1.2　最大似然估计",
+      "page": 399,
+      "y": 285.48
+    },
+    {
+      "level": 3,
+      "title": "9.1.3　随机变量均值和方差的估计",
+      "page": 403,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "9.1.4　置信区间",
+      "page": 405,
+      "y": 145.73
+    },
+    {
+      "level": 3,
+      "title": "9.1.5　基于方差近似估计量的置信区间",
+      "page": 406,
+      "y": 408.26
+    },
+    {
+      "level": 2,
+      "title": "9.2　线性回归",
+      "page": 410,
+      "y": 529.23
+    },
+    {
+      "level": 3,
+      "title": "9.2.1　最小二乘公式的合理性",
+      "page": 412,
+      "y": 487.89
+    },
+    {
+      "level": 3,
+      "title": "9.2.2　贝叶斯线性回归",
+      "page": 414,
+      "y": 380.87
+    },
+    {
+      "level": 3,
+      "title": "9.2.3　多元线性回归",
+      "page": 416,
+      "y": 266.3
+    },
+    {
+      "level": 3,
+      "title": "9.2.4　非线性回归",
+      "page": 417,
+      "y": 197.17
+    },
+    {
+      "level": 3,
+      "title": "9.2.5　实际中的考虑",
+      "page": 418,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "9.3　简单假设检验",
+      "page": 419,
+      "y": 65.82
+    },
+    {
+      "level": 2,
+      "title": "9.4　显著性检验",
+      "page": 428,
+      "y": 65.82
+    },
+    {
+      "level": 3,
+      "title": "9.4.1　一般方法",
+      "page": 428,
+      "y": 505.36
+    },
+    {
+      "level": 3,
+      "title": "9.4.2　广义似然比和拟合优度检验",
+      "page": 433,
+      "y": 230.61
+    },
+    {
+      "level": 2,
+      "title": "9.5　小结和讨论",
+      "page": 436,
+      "y": 380.9
+    },
+    {
+      "level": 2,
+      "title": "9.6　习题",
+      "page": 437,
+      "y": 213.18
+    },
+    {
+      "level": 1,
+      "title": "索引",
+      "page": 448,
+      "y": 65.65
+    },
+    {
+      "level": 1,
+      "title": "附表",
+      "page": 453,
+      "y": 0
+    }
+  ]
+};
+</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const data=window.bookData;
+const workspace=$('workspace'),scroller=$('scroll'),menu=$('outline'),book=$('book');
+const mast=$('mast'),mastContent=$('mastContent'),readingProgress=$('readingProgress');
+let mastScrollAnchor=0;
+const parts=data.parts;
+const chapterCache=new Map();
+let pendingChapter=null,navigationVersion=0,displayedHash='';
+const media=matchMedia('(max-width:780px)');
+const key='probability-book-responsive-cn-2e-v1';
+let prefs={};try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let active=null, selectedToc=-1, pinnedToc=null, scrollFrame=0,saveTimer=0,layoutFrame=0;
+let tocPositions=[];
+let base=Number(prefs.size)||(media.matches?17:18);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function applySize(){
+ base=clamp(base,15,26);document.documentElement.style.setProperty('--body-size',base+'px');
+ $('smaller').disabled=base<=15;$('larger').disabled=base>=26;
+}
+applySize();
+const entries=data.toc.concat([{page:456,title:'后折页',level:1},{page:457,title:'封底',level:1}]);
+const parents=[],stack=[];
+entries.forEach((t,i)=>{stack.length=t.level-1;parents[i]=stack.length?stack.at(-1):t.page<16?'front':null;stack.push(i)});
+function idOf(i){return i<data.toc.length?'toc-'+i:'extra-'+i}
+function indexOfId(id){const m=/^(?:toc|extra)-(\d+)$/.exec(id);return m?Number(m[1]):-1}
+function title(t){return t.replace(/\u3000/g,' ').replace(/^第(\d+)章/,'第 $1 章')}
+function canonicalId(id){
+ return (id||'').replace(/^page[=-](\d+)$/,(_,n)=>'passage-'+Number(n));
+}
+function isNavTarget(id){
+ const m=/^(toc|extra|passage)-(\d+)$/.exec(id);
+ if(!m)return false;
+ const n=Number(m[2]);
+ return m[1]==='passage'?(n>=1&&n<=parts.at(-1).end):n>=0&&n<entries.length&&idOf(n)===id;
+}
+function byPassage(n){return parts.find(part=>part.start<=n&&n<=part.end)}
+function getHash(){
+ const raw=location.hash.slice(1),id=canonicalId(raw);
+ if(!isNavTarget(id))return '';
+ if(raw!==id){try{history.replaceState(null,'','#'+id)}catch{}}
+ return id;
+}
+function fold(s){return s.normalize('NFKC').toLowerCase().replace(/\s/g,'')}
+function expand(i,show){
+ const children=$('children-'+i),row=$('nav-'+i);
+ if(!children||!row)return;
+ children.hidden=!show;
+ for(const b of row.querySelectorAll('button[aria-expanded]'))b.setAttribute('aria-expanded',String(show));
+}
+function renderOutline(menu, entries, parents) {
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  const root = document.createDocumentFragment();
+  const containers = new Map([[null, root]]);
+  const branches = new Set(parents);
+  let lastGroup;
+  for (const index of ['front', ...entries.keys()]) {
+    const front = index === 'front';
+    const heading = front ? '书前页' : title(entries[index].title);
+    const numbered = /^(第 \d+ 章|\d+(?:\.\d+)+)\s+(.+)$/.exec(heading);
+    const parent = front ? null : parents[index];
+    if (parent === null) {
+      const group = front ? 'front' : numbered ? 'chapters' : 'back';
+      if (lastGroup && lastGroup !== group) root.append(element('hr', 'toc-rule'));
+      lastGroup = group;
+    }
+
+    const item = element('div', 'toc-item');
+    const row = element('div', 'toc-row');
+    row.id = 'nav-' + index;
+    const link = front ? element('button', 'front-toggle') : element('a');
+    if (front) link.type = 'button';
+    else link.setAttribute('href', '#' + idOf(index));
+    if (numbered) link.append(element('span', 'toc-label', numbered[1]));
+    link.append(element('span', 'toc-title', numbered ? numbered[2] : heading));
+    row.append(link);
+    item.append(row);
+    containers.get(parent).append(item);
+
+    if (branches.has(index)) {
+      const children = element('div', 'toc-sub');
+      children.id = 'children-' + index;
+      children.hidden = true;
+      containers.set(index, children);
+      const toggle = element('button', 'toc-toggle');
+      toggle.type = 'button';
+      toggle.title = '展开或收起' + heading;
+      toggle.setAttribute('aria-label', toggle.title);
+      toggle.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#ui-right"/></svg>';
+      row.append(toggle);
+      for (const button of row.querySelectorAll('button')) {
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-controls', children.id);
+      }
+      item.append(children);
+    }
+  }
+  menu.replaceChildren(root);
+}
+
+renderOutline(menu,entries,parents);
+document.querySelector('.brand').setAttribute('href','#toc-0');
+menu.addEventListener('click',e=>{
+ const toggle=e.target.closest('button[aria-controls]');
+ if(toggle){const child=$(toggle.getAttribute('aria-controls'));expand(child.id.slice(9),child.hidden);updateNav(selectedToc)}
+});
+function showSidebar(show){
+ if(media.matches){
+  workspace.classList.toggle('drawer-open',show);$('scrim').hidden=!show;
+  if(show)$('closeDrawer').focus({preventScroll:true});
+ }else{workspace.classList.toggle('sidebar-closed',!show);saveSoon()}
+ $('openDrawer').setAttribute('aria-expanded',String(show));
+}
+function closeMobile(){
+ workspace.classList.remove('drawer-open');$('scrim').hidden=true;
+ $('openDrawer').setAttribute('aria-expanded',String(!media.matches&&!workspace.classList.contains('sidebar-closed')));
+}
+if(prefs.sidebar===false)workspace.classList.add('sidebar-closed');
+$('openDrawer').onclick=()=>showSidebar(true);
+$('closeDrawer').onclick=()=>{showSidebar(false);$('openDrawer').focus({preventScroll:true})};
+$('scrim').onclick=closeMobile;media.addEventListener('change',closeMobile);closeMobile();
+const monitor=new ResizeObserver(()=>{if(!layoutFrame)layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;measure();update()})});
+function measure(){
+ if(!active)return;
+ const stageTop=scroller.getBoundingClientRect().top;
+ const yFor=node=>Math.max(0,scroller.scrollTop+node.getBoundingClientRect().top-stageTop);
+ tocPositions=Array.from(active.querySelectorAll('[id^="toc-"],[id^="extra-"]'),a=>({n:indexOfId(a.id),y:yFor(a)})).sort((a,b)=>a.y-b.y||a.n-b.n);
+}
+function latest(list,pos){
+ let low=0,high=list.length;
+ while(low<high){const m=(low+high)>>1;if(list[m].y<=pos)low=m+1;else high=m}
+ return list[Math.max(0,low-1)]?.n;
+}
+function updateNav(i){
+ if(i==null||i<0)return;
+ for(const r of menu.querySelectorAll('.here,.within')){r.classList.remove('here','within');r.firstElementChild.removeAttribute('aria-current')}
+ const r=$('nav-'+i);
+ r.classList.add('here');r.firstElementChild.setAttribute('aria-current','location');
+ for(let p=parents[i];p!=null;p=parents[p]){
+  const a=$('nav-'+p);a.classList.add($('children-'+p)?.hidden?'here':'within');
+ }
+ const root=active?.dataset.title||'';const heading=title(entries[i].title);const crumb=$('crumb');crumb.replaceChildren();
+ if(root&&root!==heading){const prefix=document.createElement('span');prefix.className='first';prefix.textContent=root;const sep=document.createElement('span');sep.className='sep';sep.textContent='/';crumb.append(prefix,sep)}
+ const last=document.createElement('span');last.textContent=heading;crumb.append(last);selectedToc=i;
+}
+function setMastCompact(compact){
+ if(compact&&mastContent.contains(document.activeElement))scroller.focus({preventScroll:true});
+ mast.classList.toggle('compact',compact);
+ mastContent.inert=compact;
+ readingProgress.hidden=!compact;
+}
+function updateMast(){
+ const range=Math.max(0,scroller.scrollHeight-scroller.clientHeight);
+ const top=clamp(scroller.scrollTop,0,range);
+ let compact=mastContent.inert;
+ if(compact){
+  // At the end of a chapter, folding the header also reduces the maximum scroll offset.
+  mastScrollAnchor=Math.min(range,Math.max(mastScrollAnchor,top));
+  compact=top>1&&mastScrollAnchor-top<12;
+ }else{
+  mastScrollAnchor=Math.min(mastScrollAnchor,top);
+  compact=top-mastScrollAnchor>=mastContent.offsetHeight+8;
+ }
+ if(compact!==mastContent.inert){
+  mastScrollAnchor=top;
+  setMastCompact(compact);
+ }
+ readingProgress.value=range?top/range:0;
+}
+function update(){
+ scrollFrame=0;if(!active)return;
+ updateMast();
+ const pos=scroller.scrollTop+Math.min(110,scroller.clientHeight*.16);
+ const i=pinnedToc??latest(tocPositions,pos)??entries.findIndex(e=>e.page===Number(active.dataset.start));
+ if(selectedToc!==i)updateNav(i);
+}
+function updateSoon(){if(!scrollFrame)scrollFrame=requestAnimationFrame(update)}
+new ResizeObserver(updateSoon).observe(scroller);
+function save(){
+ clearTimeout(saveTimer);if(!active)return;
+ try{localStorage.setItem(key,JSON.stringify({part:Number(active.dataset.start),top:scroller.scrollTop,ratio:scroller.scrollTop/Math.max(1,scroller.scrollHeight-scroller.clientHeight),width:scroller.clientWidth,hash:displayedHash,size:base,sidebar:!workspace.classList.contains('sidebar-closed')}))}catch{}
+}
+function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(save,260)}
+function requestChapter(part){
+ if(pendingChapter?.part===part)return pendingChapter.promise;
+ const frame=document.createElement('iframe');
+ frame.hidden=true;
+ frame.title=part.title;
+ let cancel;
+ const promise=new Promise((resolve,reject)=>{
+  let timeout;
+  function dispose(){
+   clearTimeout(timeout);
+   window.removeEventListener('message',receive);
+   frame.onload=frame.onerror=null;
+   frame.remove();
+   pendingChapter=null;
+  }
+  function fail(){dispose();reject(new Error('无法加载'+part.title))}
+  function receive(event){
+   if(event.source!==frame.contentWindow)return;
+   const localFile=location.protocol==='file:'&&(event.origin==='null'||event.origin==='file://');
+   if(event.origin!==location.origin&&!localFile)return;
+   const message=event.data;
+   if(message?.type!=='book-chapter'||message.start!==part.start||typeof message.html!=='string')return;
+   dispose();resolve(message.html);
+  }
+  cancel=()=>{dispose();resolve(null)};
+  window.addEventListener('message',receive);
+  frame.onerror=fail;
+  frame.onload=()=>{clearTimeout(timeout);timeout=setTimeout(fail,1500)};
+  timeout=setTimeout(fail,30000);
+  frame.src=part.src+'#reader-source';
+  document.body.append(frame);
+ });
+ pendingChapter={part,promise,cancel};
+ return promise;
+}
+function changePart(part,html){
+ if(active)monitor.unobserve(active);
+ active=document.createElement('article');
+ active.className='part';
+ Object.assign(active.dataset,{start:part.start,end:part.end,title:part.title});
+ active.setAttribute('aria-label',part.title);
+ active.innerHTML=html;
+ for(const link of active.querySelectorAll('a[href*=".html#"]')){
+  if(isNavTarget(link.hash.slice(1)))link.setAttribute('href',link.hash);
+ }
+ for(const visual of active.querySelectorAll('figure img:not(.math-inline),.equation .math-display')){
+  visual.setAttribute('tabindex','0');visual.setAttribute('title','点击放大');
+ }
+ book.replaceChildren(active);
+ selectedToc=-1;
+ monitor.observe(active);
+}
+async function navigate(id,options={}){
+ if(!isNavTarget(id))return;
+ closeMobile();
+ const i=indexOfId(id),passage=i>=0?entries[i].page:Number(id.slice('passage-'.length));
+ const next=byPassage(passage);
+ if(!next)return;
+ const version=++navigationVersion;
+ const changed=next.start!==Number(active?.dataset.start);
+ if(pendingChapter&&pendingChapter.part!==next)pendingChapter.cancel();
+ const notice=$('chapterNotice'),retry=$('retryChapter'),status=$('chapterStatus');
+ notice.hidden=true;retry.hidden=true;retry.onclick=null;
+ if(changed){
+  book.setAttribute('aria-busy','true');
+  const delay=setTimeout(()=>{
+   if(version!==navigationVersion)return;
+   status.textContent='正在加载'+next.title+'…';notice.hidden=false;
+  },180);
+  try{
+   const html=chapterCache.get(next)??await requestChapter(next);
+   if(version!==navigationVersion||html===null)return;
+   chapterCache.set(next,html);
+   changePart(next,html);
+  }catch{
+   if(version===navigationVersion){
+    status.textContent='未能加载'+next.title+'。';
+    notice.hidden=false;retry.hidden=false;retry.onclick=()=>navigate(id,options);
+   }
+   return;
+  }finally{
+   clearTimeout(delay);
+   if(version===navigationVersion)book.removeAttribute('aria-busy');
+  }
+  notice.hidden=true;
+ }else{
+  book.removeAttribute('aria-busy');
+ }
+ mastScrollAnchor=0;
+ pinnedToc=i>=0?i:null;
+ const node=$(id);
+ if(!node)return;
+ if(i>=0){for(let k=parents[i];k!=null;k=parents[k])expand(k,true)}
+ if(changed&&i>=0&&$('children-'+i)&&i!==0)expand(i,true);
+ measure();
+ const within=Number(active.dataset.start);
+ const top=scroller.scrollTop+node.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+ scroller.scrollTop=(passage===within&&(i<0||entries[i].level===1))?0:Math.max(0,top-12);
+ if(options.push&&location.hash!=='#'+id){
+  try{history.pushState(null,'','#'+id)}catch{location.hash=id}
+ }
+ displayedHash=getHash();
+ if(options.restore)restoreScroll();
+ if(options.query)highlightHit(passage,options.query);
+ if(options.focus)scroller.focus({preventScroll:true});
+ update();saveSoon();
+}
+function restoreScroll(){
+ pinnedToc=null;
+ const full=scroller.scrollHeight-scroller.clientHeight;
+ const savedTop=Number(prefs.top)||0;
+ const scaledTop=clamp(Number(prefs.ratio)||0,0,1)*full;
+ // Folding the header can change the viewport slightly even with the same text layout.
+ const sameLayout=prefs.width===scroller.clientWidth&&Math.abs(savedTop-scaledTop)<=mastContent.offsetHeight+2;
+ scroller.scrollTop=sameLayout?savedTop:scaledTop;
+}
+document.documentElement.classList.add('enhanced');
+const hash=getHash();
+const savedPart=parts.find(part=>part.start===Number(prefs.part));
+if(savedPart&&(!hash||hash===canonicalId(prefs.hash)))navigate('passage-'+savedPart.start,{restore:true});
+else navigate(hash||'toc-11');
+window.addEventListener('hashchange',()=>{const id=getHash();if(id)navigate(id,{focus:true});else if(active)navigate('toc-11')});
+document.addEventListener('click',e=>{
+ if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const a=e.target.closest('a[href^="#"]');if(!a)return;
+ const id=canonicalId(a.getAttribute('href').slice(1));if(!isNavTarget(id))return;
+ e.preventDefault();clearHit();navigate(id,{push:true,focus:true});
+});
+function unpin(){pinnedToc=null}
+for(const name of ['wheel','touchstart','pointerdown'])scroller.addEventListener(name,unpin,{passive:true});
+scroller.addEventListener('scroll',()=>{updateSoon();saveSoon()},{passive:true});
+window.addEventListener('keydown',e=>{
+ if($('searchDialog').open||$('figureDialog').open)return;
+ if(workspace.classList.contains('drawer-open')&&e.key==='Escape'){closeMobile();$('openDrawer').focus({preventScroll:true});return}
+ if(e.target.closest('input,textarea,button,select'))return;
+ if(['PageDown','PageUp','ArrowDown','ArrowUp','Home','End',' '].includes(e.key))unpin();
+});
+window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+function changeSize(delta){
+ const height=scroller.scrollHeight-scroller.clientHeight;const ratio=scroller.scrollTop/Math.max(1,height);
+ base+=delta;applySize();pinnedToc=null;scroller.scrollTop=ratio*Math.max(0,scroller.scrollHeight-scroller.clientHeight);
+ mastScrollAnchor=Math.max(0,scroller.scrollTop);
+ measure();update();saveSoon();
+}
+$('larger').onclick=()=>changeSize(1);$('smaller').onclick=()=>changeSize(-1);
+function clearHit(){window.CSS?.highlights?.delete('book-search')}
+function findInPassage(n,query){
+ const keyword=fold(query);if(!keyword)return [];
+ const nodes=[...active.querySelectorAll('[data-p="'+n+'"],[data-cont="'+n+'"]')];
+ const parts=[];let flat='';
+ for(const node of nodes){
+  const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+  for(let text=walker.nextNode();text;text=walker.nextNode()){
+   if(text.parentElement?.closest('svg,script,style'))continue;
+   const continuation=text.parentElement?.closest('[data-cont]');
+   if(continuation&&Number(continuation.dataset.cont)!==n)continue;
+   const map=[],value=[];
+   for(const unit of text.data.matchAll(/[\s\S]\p{M}*/gu)){
+    const normalized=fold(unit[0]);value.push(normalized);
+    for(let k=0;k<normalized.length;k++)map.push([unit.index,unit.index+unit[0].length]);
+   }
+   const word=value.join('');if(!word)continue;
+   parts.push({text,start:flat.length,end:flat.length+word.length,map});flat+=word;
+  }
+ }
+ const ranges=[];let k=0;
+ for(let at=flat.indexOf(keyword);at>=0;at=flat.indexOf(keyword,at+keyword.length)){
+  while(k<parts.length&&parts[k].end<=at)k++;
+  let end=k;while(parts[end].end<at+keyword.length)end++;
+  const first=parts[k],last=parts[end],r=new Range();
+  r.setStart(first.text,first.map[at-first.start][0]);r.setEnd(last.text,last.map[at+keyword.length-1-last.start][1]);ranges.push(r);
+ }
+ return ranges;
+}
+function highlightHit(n,query){
+ const found=findInPassage(n,query);if(!found.length)return;
+ if(window.Highlight&&CSS.highlights)CSS.highlights.set('book-search',new Highlight(...found));
+ const y=scroller.scrollTop+found[0].getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+ mastScrollAnchor=0;
+ scroller.scrollTop=Math.max(0,y-45);
+}
+window.openSearchHit=(n,query)=>{
+ clearHit();navigate('passage-'+n,{push:true,focus:true,query});
+};
+const dialog=$('figureDialog'),viewport=$('figureViewport');
+function openVisual(target){
+ if(!target)return;
+ viewport.replaceChildren();viewport.classList.remove('zoomed');$('fitFigure').textContent='放大';
+ const copy=target.cloneNode(true);copy.removeAttribute('id');copy.removeAttribute('tabindex');copy.removeAttribute('loading');copy.removeAttribute('width');copy.removeAttribute('height');copy.removeAttribute('style');
+ const isMath=copy.matches('.math-display');
+ $('figureTitle').textContent=isMath?'公式':target.getAttribute('alt')||'插图';
+ const width=target.naturalWidth||target.viewBox?.baseVal.width*3||1000;
+ viewport.style.setProperty('--large-w',Math.max(850,Math.min(2600,width))+'px');
+ viewport.style.setProperty('--fit-w',Math.max(340,Math.min(950,width))+'px');
+ viewport.append(copy);dialog.showModal();$('closeFigure').focus();
+}
+$('scroll').addEventListener('click',e=>openVisual(e.target.closest('figure img:not(.math-inline),.math-display')));
+$('scroll').addEventListener('keydown',e=>{
+ const target=e.target.closest('figure img:not(.math-inline),.math-display');if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openVisual(target)}
+});
+$('fitFigure').onclick=()=>{$('fitFigure').textContent=viewport.classList.toggle('zoomed')?'适合屏幕':'放大'};
+$('closeFigure').onclick=()=>dialog.close();
+dialog.addEventListener('close',()=>{viewport.replaceChildren()});
+dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()}});
+if(!navigator.platform?.includes('Mac'))$('shortcut').textContent='Ctrl K';
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const data = window.bookData;
+  const dialog = document.getElementById("searchDialog");
+  const input = document.getElementById("searchInput");
+  const results = document.getElementById("searchResults");
+  const status = document.getElementById("searchStatus");
+  const trigger = document.getElementById("searchButton");
+  const batchSize = 30;
+  const hint = "输入关键词，搜索全书正文。";
+
+  // Keep offsets in the original text so highlighted snippets retain the book's spelling.
+  function fold(part) {
+    return part.normalize("NFKC").toLowerCase().replace(/ß/g, "ss").replace(/ς/g, "σ").replace(/\s+/gu, "");
+  }
+
+  function makeIndex(text) {
+    const offsets = [];
+    const normalized = [];
+    for (const unit of text.matchAll(/[\s\S]\p{M}*/gu)) {
+      const part = fold(unit[0]);
+      normalized.push(part);
+      for (let i = 0; i < part.length; i++) offsets.push(unit.index);
+    }
+    return {value: normalized.join(""), starts: Uint32Array.from(offsets)};
+  }
+
+  let searchText;
+  let loadingText = false;
+  let pendingSubmit = null;
+  let searchIndex;
+  let lastQuery;
+  let hits = [];
+  let shown = 0;
+  let timer;
+  let more;
+  const headings = Array.from({length: data.parts.at(-1).end}, () => []);
+  for (const entry of data.toc) headings[entry.page - 1].push(entry);
+  const inheritedTitles = [];
+  for (const part of data.parts) {
+    let recent = part.title;
+    for (let i = part.start - 1; i < part.end; i++) {
+      inheritedTitles[i] = recent;
+      if (headings[i].length) recent = headings[i][headings[i].length - 1].title;
+    }
+  }
+
+  function loadText() {
+    if (searchText) {
+      search();
+      return;
+    }
+    if (loadingText) return;
+    loadingText = true;
+    status.textContent = "正在加载搜索索引…";
+    results.replaceChildren();
+    const frame = document.createElement("iframe");
+    frame.hidden = true;
+    frame.title = "全文搜索索引";
+    let timeout;
+    function receive(event) {
+      if (event.source !== frame.contentWindow) return;
+      const fromFile = location.protocol === "file:" && (event.origin === "null" || event.origin === "file://");
+      if (event.origin !== location.origin && !fromFile) return;
+      if (event.data?.type !== "book-search-index") return;
+      const text = event.data.text;
+      if (Array.isArray(text) && text.length === headings.length && text.every(value => typeof value === "string")) {
+        searchText = text;
+      }
+      finish();
+    }
+    function finish() {
+      clearTimeout(timeout);
+      window.removeEventListener("message", receive);
+      frame.onload = frame.onerror = null;
+      frame.remove();
+      loadingText = false;
+      const submitted = pendingSubmit;
+      pendingSubmit = null;
+      if (!dialog.open) return;
+      if (searchText) {
+        search();
+        if (submitted === input.value) results.querySelector(".search-result")?.click();
+        return;
+      }
+      status.textContent = "搜索索引加载失败。";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "search-more";
+      retry.textContent = "重新加载";
+      retry.addEventListener("click", () => {
+        input.focus();
+        loadText();
+      });
+      results.replaceChildren(retry);
+    }
+    window.addEventListener("message", receive);
+    frame.onerror = finish;
+    frame.onload = () => {
+      // A missing file or error document can still fire load without sending the index.
+      clearTimeout(timeout);
+      timeout = setTimeout(finish, 1500);
+    };
+    timeout = setTimeout(finish, 30000);
+    frame.src = "search.html#reader-search";
+    document.body.append(frame);
+  }
+
+  function resultTitle(index, text, keyword, offset) {
+    let current = inheritedTitles[index];
+    for (const entry of headings[index]) {
+      const heading = fold(entry.title);
+      if (heading.includes(keyword)) return entry.title;
+      const at = text.indexOf(heading);
+      if ((at >= 0 && at <= offset) || entry.y <= 12) current = entry.title;
+    }
+    return current;
+  }
+
+  function span(className, value) {
+    const element = document.createElement("span");
+    element.className = className;
+    if (value) element.textContent = value;
+    return element;
+  }
+
+  function resultButton(hit, keyword) {
+    const i = hit.index;
+    const indexed = searchIndex[i];
+    const raw = searchText[i];
+    const start = indexed.starts[hit.offset];
+    const last = indexed.starts[hit.offset + keyword.length - 1];
+    let end = last + (raw.codePointAt(last) > 0xffff ? 2 : 1);
+    while (end < raw.length && /^\p{M}$/u.test(String.fromCodePoint(raw.codePointAt(end)))) {
+      end += raw.codePointAt(end) > 0xffff ? 2 : 1;
+    }
+    const before = Array.from(raw.slice(0, start));
+    const after = Array.from(raw.slice(end));
+    const snippet = span("result-snippet");
+    const mark = document.createElement("mark");
+    mark.textContent = raw.slice(start, end);
+    snippet.append(
+      (before.length > 22 ? "…" : "") + before.slice(-22).join(""),
+      mark,
+      after.slice(0, 56).join("") + (after.length > 56 ? "…" : "")
+    );
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "search-result";
+    button.append(
+      span("result-title", resultTitle(i, indexed.value, keyword, hit.offset)),
+      snippet
+    );
+    button.addEventListener("click", () => {
+      const query = input.value;
+      dialog.close();
+      window.openSearchHit(i + 1, query);
+    });
+    return button;
+  }
+
+  function appendBatch(keyword, focusNext = false) {
+    if (more) more.remove();
+    more = null;
+    const fragment = document.createDocumentFragment();
+    const limit = Math.min(shown + batchSize, hits.length);
+    let firstAdded;
+    for (; shown < limit; shown++) {
+      const button = resultButton(hits[shown], keyword);
+      if (!firstAdded) firstAdded = button;
+      fragment.append(button);
+    }
+    results.append(fragment);
+    if (shown < hits.length) {
+      more = document.createElement("button");
+      more.type = "button";
+      more.className = "search-more";
+      more.textContent = "显示更多结果（还有 " + (hits.length - shown) + " 条）";
+      more.addEventListener("click", () => appendBatch(keyword, true));
+      results.append(more);
+    }
+    if (focusNext && firstAdded) firstAdded.focus();
+  }
+
+  function search() {
+    clearTimeout(timer);
+    if (!searchText || !dialog.open) return;
+    const keyword = fold(input.value);
+    if (keyword === lastQuery) return;
+    lastQuery = keyword;
+    results.replaceChildren();
+    results.scrollTop = 0;
+    more = null;
+    shown = 0;
+    hits = [];
+    if (!keyword) {
+      status.textContent = hint;
+      return;
+    }
+    if (!searchIndex) searchIndex = searchText.map(makeIndex);
+    for (let index = 0; index < searchIndex.length; index++) {
+      const offset = searchIndex[index].value.indexOf(keyword);
+      if (offset !== -1) hits.push({index, offset});
+    }
+    status.textContent = hits.length ? "共找到 " + hits.length + " 条结果。" : "没有找到匹配内容。";
+    appendBatch(keyword);
+  }
+
+  function open() {
+    if (!dialog.open) {
+      pendingSubmit = null;
+      dialog.showModal();
+    }
+    input.focus();
+    input.select();
+    loadText();
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(search, 90);
+  }
+
+  trigger.addEventListener("click", open);
+  document.getElementById("closeSearch").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) {
+      clearTimeout(timer);
+      pendingSubmit = null;
+    }
+  });
+  input.addEventListener("input", event => {
+    if (!event.isComposing) schedule();
+  });
+  input.addEventListener("compositionstart", () => clearTimeout(timer));
+  input.addEventListener("compositionend", schedule);
+  input.addEventListener("search", schedule);
+  document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      open();
+    }
+  });
+  dialog.addEventListener("keydown", event => {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      dialog.close();
+      return;
+    }
+    if (event.target === input && event.key === "Enter") {
+      event.preventDefault();
+      if (searchText) {
+        search();
+        results.querySelector(".search-result")?.click();
+      } else {
+        pendingSubmit = input.value;
+        loadText();
+      }
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    if (event.target !== input && !results.contains(event.target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    search();
+    const buttons = [...results.querySelectorAll("button")];
+    if (!buttons.length) return;
+    const position = buttons.indexOf(document.activeElement);
+    if (event.key === "ArrowDown") buttons[Math.min(position + 1, buttons.length - 1)].focus();
+    else if (position <= 0) input.focus();
+    else buttons[position - 1].focus();
+  });
+
+  if (new URLSearchParams(location.search).has("search") && !location.hash) open();
+})();
+</script>
 </body></html>
